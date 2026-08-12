@@ -1,26 +1,80 @@
 /* ==========================================================================
-   AEMIREDDY DEEKSHITHA - PORTFOLIO INTERACTIVE LOGIC (JS)
+   AEMIREDDY DEEKSHITHA - PREMIUM INTERACTIVE JS (V2)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Initialize canvas particle background
+  // Initialize Glow Cursor Tracker
+  initCustomCursor();
+
+  // Initialize Canvas Neural Background
   initBgCanvas();
 
-  // Initialize typewriter effect
+  // Initialize Typewriter Effect
   initTypewriter();
 
-  // Initialize project filters & modals
+  // Initialize Code Terminal Simulator
+  initTerminalCode();
+
+  // Initialize 3D Card Tilt Effects
+  initCardTilt();
+
+  // Initialize Project Filters & Modals
   initProjects();
 
-  // Initialize navbar active links & theme toggle
+  // Initialize Navigation & Theme Switcher
   initNavigation();
 
-  // Initialize copy helper & contact form
+  // Initialize Contact & Copy Helpers
   initContact();
 });
 
 /* --------------------------------------------------------------------------
-   1. CANVAS NEURAL NETWORK & PARTICLE BACKGROUND
+   1. CUSTOM GLOW CURSOR
+   -------------------------------------------------------------------------- */
+function initCustomCursor() {
+  const dot = document.querySelector('.custom-cursor-dot');
+  const aura = document.querySelector('.custom-cursor-aura');
+
+  if (!dot || !aura || window.innerWidth < 992) return;
+
+  let mouseX = 0, mouseY = 0;
+  let auraX = 0, auraY = 0;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    dot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+  });
+
+  function renderAura() {
+    auraX += (mouseX - auraX) * 0.15;
+    auraY += (mouseY - auraY) * 0.15;
+
+    aura.style.transform = `translate(${auraX}px, ${auraY}px)`;
+    requestAnimationFrame(renderAura);
+  }
+
+  renderAura();
+
+  // Scale aura on interactive hover
+  const interactables = document.querySelectorAll('a, button, .glass-card, .skill-pill, .filter-btn');
+  interactables.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      aura.style.width = '54px';
+      aura.style.height = '54px';
+      aura.style.borderColor = 'var(--primary)';
+    });
+    el.addEventListener('mouseleave', () => {
+      aura.style.width = '36px';
+      aura.style.height = '36px';
+      aura.style.borderColor = 'var(--primary-glow)';
+    });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   2. CANVAS NEURAL NETWORK & PARTICLE PHYSICS
    -------------------------------------------------------------------------- */
 function initBgCanvas() {
   const canvas = document.getElementById('bg-canvas');
@@ -29,6 +83,12 @@ function initBgCanvas() {
   const ctx = canvas.getContext('2d');
   let width, height;
   let particles = [];
+  let mouse = { x: null, y: null, radius: 150 };
+
+  window.addEventListener('mousemove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
 
   function resize() {
     width = canvas.width = window.innerWidth;
@@ -42,8 +102,8 @@ function initBgCanvas() {
     constructor() {
       this.x = Math.random() * width;
       this.y = Math.random() * height;
-      this.vx = (Math.random() - 0.5) * 0.6;
-      this.vy = (Math.random() - 0.5) * 0.6;
+      this.vx = (Math.random() - 0.5) * 0.7;
+      this.vy = (Math.random() - 0.5) * 0.7;
       this.radius = Math.random() * 2 + 1;
       this.alpha = Math.random() * 0.5 + 0.2;
     }
@@ -54,6 +114,20 @@ function initBgCanvas() {
 
       if (this.x < 0 || this.x > width) this.vx *= -1;
       if (this.y < 0 || this.y > height) this.vy *= -1;
+
+      // Mouse repulsion physics
+      if (mouse.x !== null) {
+        const dx = mouse.x - this.x;
+        const dy = mouse.y - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < mouse.radius) {
+          const angle = Math.atan2(dy, dx);
+          const force = (mouse.radius - dist) / mouse.radius;
+          this.x -= Math.cos(angle) * force * 3;
+          this.y -= Math.sin(angle) * force * 3;
+        }
+      }
     }
 
     draw() {
@@ -64,8 +138,7 @@ function initBgCanvas() {
     }
   }
 
-  // Create particles based on screen width
-  const particleCount = Math.min(Math.floor(width / 18), 70);
+  const particleCount = Math.min(Math.floor(width / 16), 80);
   for (let i = 0; i < particleCount; i++) {
     particles.push(new Particle());
   }
@@ -73,7 +146,6 @@ function initBgCanvas() {
   function animate() {
     ctx.clearRect(0, 0, width, height);
 
-    // Draw connections
     for (let i = 0; i < particles.length; i++) {
       particles[i].update();
       particles[i].draw();
@@ -83,11 +155,11 @@ function initBgCanvas() {
         const dy = particles[i].y - particles[j].y;
         const dist = Math.sqrt(dx * dx + dy * dy);
 
-        if (dist < 120) {
+        if (dist < 130) {
           ctx.beginPath();
           ctx.moveTo(particles[i].x, particles[i].y);
           ctx.lineTo(particles[j].x, particles[j].y);
-          ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 * (1 - dist / 120)})`;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.18 * (1 - dist / 130)})`;
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -101,7 +173,7 @@ function initBgCanvas() {
 }
 
 /* --------------------------------------------------------------------------
-   2. TYPEWRITER EFFECT
+   3. TYPEWRITER EFFECT
    -------------------------------------------------------------------------- */
 function initTypewriter() {
   const target = document.querySelector('.typewriter-text');
@@ -129,15 +201,15 @@ function initTypewriter() {
       charIndex++;
     }
 
-    let delay = isDeleting ? 40 : 80;
+    let delay = isDeleting ? 35 : 75;
 
     if (!isDeleting && charIndex === currentWord.length) {
-      delay = 2000; // Pause at end
+      delay = 2200;
       isDeleting = true;
     } else if (isDeleting && charIndex === 0) {
       isDeleting = false;
       wordIndex = (wordIndex + 1) % words.length;
-      delay = 500;
+      delay = 450;
     }
 
     setTimeout(type, delay);
@@ -147,7 +219,70 @@ function initTypewriter() {
 }
 
 /* --------------------------------------------------------------------------
-   3. NAVIGATION & THEME LOGIC
+   4. TERMINAL CODE SIMULATOR
+   -------------------------------------------------------------------------- */
+function initTerminalCode() {
+  const codeLines = [
+    '<span class="code-keyword">import</span> numpy <span class="code-keyword">as</span> np',
+    '<span class="code-keyword">import</span> pandas <span class="code-keyword">as</span> pd',
+    '<span class="code-keyword">from</span> sklearn.model_selection <span class="code-keyword">import</span> train_test_split',
+    '<span class="code-keyword">from</span> deekshitha.ai <span class="code-keyword">import</span> PrescriptionOCRModel',
+    '',
+    '<span class="code-comment"># Initialize AI Prescription Reader</span>',
+    'model = PrescriptionOCRModel(accuracy=<span class="code-num">0.985</span>)',
+    'model.fit(dataset=<span class="code-str">"prescriptions_data.csv"</span>)',
+    '<span class="code-func">print</span>(<span class="code-str">"Status: AI Model Trained Successfully!"</span>)'
+  ];
+
+  const terminalContent = document.getElementById('terminal-code-content');
+  if (!terminalContent) return;
+
+  let currentLine = 0;
+  terminalContent.innerHTML = '';
+
+  function printLine() {
+    if (currentLine < codeLines.length) {
+      const p = document.createElement('div');
+      p.innerHTML = codeLines[currentLine];
+      terminalContent.appendChild(p);
+      currentLine++;
+      setTimeout(printLine, 180);
+    }
+  }
+
+  printLine();
+}
+
+/* --------------------------------------------------------------------------
+   5. 3D CARD TILT EFFECT
+   -------------------------------------------------------------------------- */
+function initCardTilt() {
+  const cards = document.querySelectorAll('.project-card, .about-card, .hero-code-terminal');
+  if (window.innerWidth < 992) return;
+
+  cards.forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      const rotateX = ((y - centerY) / centerY) * -5;
+      const rotateY = ((x - centerX) / centerX) * 5;
+
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)`;
+    });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   6. NAVIGATION & THEME SWITCHER
    -------------------------------------------------------------------------- */
 function initNavigation() {
   const mobileToggle = document.getElementById('mobile-toggle');
@@ -155,7 +290,6 @@ function initNavigation() {
   const themeToggle = document.getElementById('theme-toggle');
   const backToTop = document.getElementById('back-to-top');
 
-  // Mobile menu toggle
   if (mobileToggle && navMenu) {
     mobileToggle.addEventListener('click', () => {
       navMenu.classList.toggle('active');
@@ -165,7 +299,6 @@ function initNavigation() {
       }
     });
 
-    // Close menu when clicking link
     navMenu.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', () => {
         navMenu.classList.remove('active');
@@ -176,7 +309,6 @@ function initNavigation() {
     });
   }
 
-  // Theme switch (Dark / Light)
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
       document.body.classList.toggle('light-theme');
@@ -188,7 +320,6 @@ function initNavigation() {
     });
   }
 
-  // Scroll active links & back to top
   window.addEventListener('scroll', () => {
     if (backToTop) {
       if (window.scrollY > 400) {
@@ -198,7 +329,6 @@ function initNavigation() {
       }
     }
 
-    // Scroll spy
     const sections = document.querySelectorAll('section[id]');
     const scrollY = window.pageYOffset;
 
@@ -226,7 +356,7 @@ function initNavigation() {
 }
 
 /* --------------------------------------------------------------------------
-   4. PROJECT FILTER & MODAL LOGIC
+   7. PROJECT FILTER & MODAL LOGIC
    -------------------------------------------------------------------------- */
 function initProjects() {
   const filterBtns = document.querySelectorAll('.filter-btn');
@@ -260,7 +390,7 @@ function initProjects() {
 }
 
 /* --------------------------------------------------------------------------
-   5. CONTACT & RESUME HELPERS
+   8. CONTACT & RESUME HELPERS
    -------------------------------------------------------------------------- */
 function initContact() {
   const contactForm = document.getElementById('contact-form');
@@ -283,7 +413,6 @@ function initContact() {
   }
 }
 
-// Copy to clipboard utility
 function copyToClipboard(text, label) {
   navigator.clipboard.writeText(text).then(() => {
     showToast(`${label} copied to clipboard!`);
@@ -292,7 +421,6 @@ function copyToClipboard(text, label) {
   });
 }
 
-// Resume Modal toggle
 function openResumeModal() {
   const modal = document.getElementById('resume-modal');
   if (modal) modal.classList.add('active');
@@ -303,7 +431,6 @@ function closeResumeModal() {
   if (modal) modal.classList.remove('active');
 }
 
-// Toast notification renderer
 function showToast(message, type = 'info') {
   let container = document.querySelector('.toast-container');
   if (!container) {
@@ -316,7 +443,7 @@ function showToast(message, type = 'info') {
   toast.className = 'toast';
   
   const icon = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
-  const color = type === 'error' ? 'var(--accent-pink)' : 'var(--primary)';
+  const color = type === 'error' ? 'var(--accent-rose)' : 'var(--primary)';
   
   toast.innerHTML = `
     <i class="${icon}" style="color: ${color}"></i>
